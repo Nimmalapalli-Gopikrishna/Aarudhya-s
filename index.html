@@ -188,4 +188,237 @@
     }
 
     .btn-whatsapp {
-      width:
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-whatsapp:hover,
+    .btn-whatsapp:active {
+      background: var(--success-dark);
+    }
+
+    .qr-section {
+      text-align: center;
+    }
+
+    .qr-box {
+      display: inline-block;
+      padding: 12px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+
+    .qr-box img {
+      width: 190px;
+      height: 190px;
+      display: block;
+    }
+
+    .qr-url {
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .error-msg {
+      color: #c62828;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Aarudhya's Kitchen</h1>
+    <p>you're invited! come hungry, leave happy!</p>
+    <div class="badge">31st December • 5 PM onwards • L602 & Basketball Court</div>
+  </header>
+
+  <div class="container">
+
+    <!-- Optional Poster Preview -->
+    <div class="card" style="padding: 10px;">
+      <a href="#order-menu">
+        <img src="Poster.png" alt="Aarudhya's Kitchen Poster" class="poster-img" onerror="this.parentElement.parentElement.style.display='none'" />
+      </a>
+    </div>
+
+    <!-- Snacks Menu -->
+    <div class="card" id="order-menu">
+      <h2>Delicious Snacks & Treats</h2>
+      <p class="subtitle">Freshly prepared • Collection from L602 at 5:00 PM & Basketball Court after 6:30 PM</p>
+      <div id="menu-list"></div>
+    </div>
+
+    <!-- Customer Details & WhatsApp Order -->
+    <div class="card">
+      <h2>Your Details & Order</h2>
+      <p class="subtitle">Fill in your details and tap the button below to send your order on WhatsApp.</p>
+
+      <div class="form-group">
+        <label for="customer-name">Your Name *</label>
+        <input type="text" id="customer-name" placeholder="e.g., Ramesh" required />
+      </div>
+
+      <div class="form-group">
+        <label for="flat-no">Flat / Door Number *</label>
+        <input type="text" id="flat-no" placeholder="e.g., L-405" required />
+      </div>
+
+      <div class="form-group">
+        <label for="pickup">Preferred Pickup Location</label>
+        <select id="pickup">
+          <option value="L602 (5:00 PM onwards)">L602 (5:00 PM onwards)</option>
+          <option value="Basketball Court (after 6:30 PM)">Basketball Court (after 6:30 PM)</option>
+        </select>
+      </div>
+
+      <div class="total-box">
+        <span>Estimated Total</span>
+        <span id="total-amount">₹0</span>
+      </div>
+
+      <div id="error-msg" class="error-msg"></div>
+
+      <!-- Send Order on WhatsApp -->
+      <button type="button" class="btn-whatsapp" onclick="sendWhatsAppOrder()">
+        Place Order on WhatsApp
+      </button>
+    </div>
+
+    <!-- Scannable QR Code -->
+    <div class="card qr-section">
+      <h2>Scan to Order</h2>
+      <p class="subtitle">Share this QR code so guests can open the menu and order directly on WhatsApp.</p>
+      <div class="qr-box">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=000000&bgcolor=ffffff&margin=1&data=https%3A%2F%2Fnimmalapalli-gopikrishna.github.io%2FAarudhya-s%2F"
+          alt="Scan to order from Aarudhya's Kitchen"
+        />
+      </div>
+      <div class="qr-url">https://nimmalapalli-gopikrishna.github.io/Aarudhya-s/</div>
+    </div>
+
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "919866585900";
+
+    const MENU_ITEMS = [
+      { id: "egg_bonda", name: "Egg Bonda", desc: "₹50 / plate (2 pc)", price: 50 },
+      { id: "vada_pav", name: "Vada Pav", desc: "₹50 / plate (2 pc)", price: 50 },
+      { id: "bun_maska", name: "Bun Maska", desc: "₹40 / piece", price: 40 },
+      { id: "qubhani", name: "Qubhani Ka Meetha", desc: "₹90 / box (150 gms)", price: 90 }
+    ];
+
+    const cart = {};
+    MENU_ITEMS.forEach(item => cart[item.id] = 0);
+
+    function renderMenu() {
+      const container = document.getElementById("menu-list");
+      container.innerHTML = "";
+      MENU_ITEMS.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>${item.name}</strong>
+            <span>${item.desc}</span>
+          </div>
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+            <span class="qty-count" id="qty-${item.id}">${cart[item.id]}</span>
+            <button type="button" class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = Math.max(0, cart[id] + delta);
+      document.getElementById(`qty-${id}`).textContent = cart[id];
+      document.getElementById("total-amount").textContent = `₹${getTotal()}`;
+      hideError();
+    }
+
+    function getTotal() {
+      return MENU_ITEMS.reduce((sum, item) => sum + (cart[item.id] * item.price), 0);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-msg");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function hideError() {
+      document.getElementById("error-msg").style.display = "none";
+    }
+
+    function buildOrderSummary() {
+      const lines = [];
+      MENU_ITEMS.forEach(item => {
+        if (cart[item.id] > 0) {
+          lines.push(`• ${item.name} — Qty: ${cart[item.id]} (₹${item.price} x ${cart[item.id]} = ₹${cart[item.id] * item.price})`);
+        }
+      });
+      return lines;
+    }
+
+    function sendWhatsAppOrder() {
+      const total = getTotal();
+      const name = document.getElementById("customer-name").value.trim();
+      const flat = document.getElementById("flat-no").value.trim();
+      const pickup = document.getElementById("pickup").value;
+
+      if (total <= 0) {
+        showError("Please select at least one snack item before placing your order.");
+        return;
+      }
+      if (!name) {
+        showError("Please enter your Name.");
+        return;
+      }
+      if (!flat) {
+        showError("Please enter your Flat / Door Number.");
+        return;
+      }
+
+      hideError();
+      const itemsText = buildOrderSummary().join("\n");
+
+      const message =
+        `Hello! I would like to place an order at *Aarudhya's Kitchen*:\n\n` +
+        `*Name:* ${name}\n` +
+        `*Flat No:* ${flat}\n` +
+        `*Pickup:* ${pickup}\n\n` +
+        `*Order Items:*\n${itemsText}\n\n` +
+        `*Total Amount:* ₹${total}\n\n` +
+        `Please confirm my order!`;
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
