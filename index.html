@@ -320,29 +320,7 @@
     <div id="snacks-list"></div>
 
     <div class="section-title">
-      Main Course <span>Freshly prepared</span>
-    </div>
-    <div id="main-list"></div>
-
-    <div class="details-form">
-      <h3>Your Pickup Details</h3>
-      <div class="form-group">
-        <label for="custName">Your Name</label>
-        <input type="text" id="custName" placeholder="e.g., Priya" />
-      </div>
-      <div class="form-group">
-        <label for="flatNo">Flat / Door Number</label>
-        <input type="text" id="flatNo" placeholder="e.g., L-405" />
-      </div>
-      <div class="form-group">
-        <label for="pickup">Preferred Pickup Location</label>
-        <select id="pickup">
-          <option value="L602 (from 5 PM / before 6 PM)">L602 (from 5 PM / before 6 PM)</option>
-          <option value="Basketball Court">Basketball Court</option>
-        </select>
-      </div>
-    </div>
-
+     
     <!-- Scan to Order / Share QR Code Card -->
     <div class="qr-card" id="qr-order">
       <h3>Scan to Order</h3>
@@ -437,9 +415,7 @@
       { id: "vada-pav", category: "snacks", name: "Vada Pav", unit: "Plate (2 pc)", price: 50 },
       { id: "bun-maska", category: "snacks", name: "Bun Maska", unit: "Per piece", price: 40 },
       { id: "qubhani", category: "snacks", name: "Qubhani Ka Meetha", unit: "Per box (150 gms)", price: 90 },
-      { id: "chicken-biryani", category: "main", name: "Chicken Biryani", unit: "Per plate", price: 190 },
-      { id: "veg-biryani", category: "main", name: "Veg Biryani", unit: "Per plate", price: 160 }
-    ];
+         ];
 
     const cart = {};
     let redirectTimer = null;
