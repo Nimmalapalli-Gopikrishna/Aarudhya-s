@@ -186,6 +186,50 @@
       font-weight: 700;
     }
 
+    .upi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .upi-app-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+
+    .btn-gpay {
+      border: 1px solid #dadce0;
+      background: #fff;
+      color: #3c4043;
+    }
+
+    .btn-phonepe {
+      border: none;
+      background: #5f259f;
+      color: #fff;
+    }
+
+    .btn-paytm {
+      border: 1px solid #00b9f1;
+      background: #002970;
+      color: #fff;
+    }
+
+    .btn-generic {
+      border: 1px solid var(--primary);
+      background: var(--accent);
+      color: var(--primary-dark);
+      font-size: 0.9rem;
+    }
+
     .btn {
       width: 100%;
       padding: 13px;
@@ -200,15 +244,6 @@
       gap: 8px;
       text-decoration: none;
       margin-bottom: 10px;
-    }
-
-    .btn-upi {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-upi:hover {
-      background: var(--primary-dark);
     }
 
     .btn-whatsapp {
@@ -320,10 +355,36 @@
 
       <div id="error-msg" class="error-msg"></div>
 
-      <!-- Pay via UPI -->
-      <button type="button" class="btn btn-upi" onclick="payViaUPI()">
-        Pay via UPI (<span id="btn-amount">₹0</span>)
-      </button>
+      <!-- Choose UPI App -->
+      <div style="margin-bottom: 12px;">
+        <p style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; text-align: center;">
+          Choose Your UPI App to Pay (<span id="btn-amount">₹0</span>)
+        </p>
+
+        <div class="upi-grid">
+          <!-- Google Pay -->
+          <button type="button" class="upi-app-btn btn-gpay" onclick="payWithApp('gpay')">
+            <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:#4285F4; color:#fff; font-weight:800; font-size:0.8rem;">G</span>
+            Google Pay
+          </button>
+
+          <!-- PhonePe -->
+          <button type="button" class="upi-app-btn btn-phonepe" onclick="payWithApp('phonepe')">
+            <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:#fff; color:#5f259f; font-weight:800; font-size:0.85rem;">पे</span>
+            PhonePe
+          </button>
+
+          <!-- Paytm -->
+          <button type="button" class="upi-app-btn btn-paytm" onclick="payWithApp('paytm')">
+            <span style="color:#00b9f1; font-weight:800;">Pay</span><span style="color:#fff; font-weight:800;">tm</span>
+          </button>
+
+          <!-- Other UPI App -->
+          <button type="button" class="upi-app-btn btn-generic" onclick="payWithApp('generic')">
+            Any UPI App
+          </button>
+        </div>
+      </div>
 
       <!-- Copy UPI ID Fallback -->
       <button type="button" class="btn btn-copy" onclick="copyUpiId()" id="copy-btn">
@@ -345,7 +406,6 @@
       <h2>Scan to Order</h2>
       <p class="subtitle">Share this QR code with neighbors & friends so they can order from the same menu.</p>
       <div class="qr-box">
-        <!-- Live, high-contrast black-and-white QR generated directly from your GitHub Pages URL -->
         <img
           src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=000000&bgcolor=ffffff&margin=1&data=https%3A%2F%2Fnimmalapalli-gopikrishna.github.io%2FAarudhya-s%2F"
           alt="Scan to order from Aarudhya's Kitchen"
@@ -358,7 +418,7 @@
 
   <script>
     // ====== UPDATE THESE 3 SETTINGS ONLY ======
-    const UPI_ID = "gopi.gopikrishna@okicici";       // <-- Replace with your real UPI ID (e.g., 9866585900@ybl)
+    const UPI_ID = "YOUR_UPI_ID@bank";       // <-- Replace with your real UPI ID (e.g., 9866585900@ybl)
     const PAYEE_NAME = "Aarudhyas Kitchen";  // <-- No apostrophes/symbols for best UPI app support
     const WHATSAPP_NUMBER = "919866585900";  // <-- Country code 91 + 9866585900
     // ==========================================
@@ -430,7 +490,7 @@
       return lines;
     }
 
-    function payViaUPI() {
+    function payWithApp(app) {
       const total = getTotal();
       if (total <= 0) {
         showError("Please add at least one snack item before paying.");
@@ -441,14 +501,24 @@
         return;
       }
 
-      const upiUrl =
-        "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
-        "&pn=" + encodeURIComponent(PAYEE_NAME) +
-        "&am=" + encodeURIComponent(total.toFixed(2)) +
-        "&cu=INR" +
-        "&tn=" + encodeURIComponent("Aarudhyas Kitchen Order");
+      const params =
+        `pa=${encodeURIComponent(UPI_ID)}` +
+        `&pn=${encodeURIComponent(PAYEE_NAME)}` +
+        `&am=${encodeURIComponent(total.toFixed(2))}` +
+        `&cu=INR` +
+        `&tn=${encodeURIComponent("Aarudhyas Kitchen Order")}`;
 
-      window.location.href = upiUrl;
+      let url = `upi://pay?${params}`;
+
+      if (app === "gpay") {
+        url = `tez://upi/pay?${params}`;
+      } else if (app === "phonepe") {
+        url = `phonepe://pay?${params}`;
+      } else if (app === "paytm") {
+        url = `paytmmp://pay?${params}`;
+      }
+
+      window.location.href = url;
     }
 
     function copyUpiId() {
